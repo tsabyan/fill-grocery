@@ -3,10 +3,12 @@
 namespace App\Filament\Resources\Products\Schemas;
 
 use Filament\Forms\Components\FileUpload;
+use Filament\Forms\Components\Select;
 use Filament\Forms\Components\TextInput;
 use Filament\Forms\Components\Textarea;
 use Filament\Forms\Components\Toggle;
 use Filament\Schemas\Schema;
+use Illuminate\Support\Str;
 
 class ProductForm
 {
@@ -15,34 +17,46 @@ class ProductForm
         return $schema
             ->components([
                 TextInput::make('name')
-                    ->required(),
+                    ->required()
+                    ->live(onBlur: true)
+                    ->afterStateUpdated(function ($state, callable $set) {
+                        $set('slug', Str::slug($state));
+                    }),
                 TextInput::make('slug')
-                    ->required(),
+                    ->required()
+                    ->unique()
+                    ->readOnly()
+                    ->helperText('This will be generated automatically from the name.'),
                 Textarea::make('description')
                     ->columnSpanFull(),
                 TextInput::make('sku')
                     ->label('SKU')
                     ->required(),
-                TextInput::make('category_id')
-                    ->required()
-                    ->numeric(),
+                Select::make('category_id')
+                    ->label('Category')
+                    ->relationship('category', 'name')
+                    ->required(),
                 TextInput::make('unit')
                     ->required()
-                    ->default('piece'),
+                    ->default('piece')
+                    ->helperText('eg. piece, kg, liter'),
                 TextInput::make('price')
                     ->required()
                     ->numeric()
-                    ->prefix('$'),
+                    ->prefix('Rp'),
                 TextInput::make('compare_price')
-                    ->numeric(),
+                    ->numeric()
+                    ->prefix('Rp'),
                 TextInput::make('stock_quantity')
                     ->required()
                     ->numeric()
                     ->default(0),
                 Toggle::make('is_featured')
-                    ->required(),
+                    ->required()
+                    ->default(false),
                 Toggle::make('is_active')
-                    ->required(),
+                    ->required()
+                    ->default(true),
                 FileUpload::make('image')
                     ->image(),
             ]);

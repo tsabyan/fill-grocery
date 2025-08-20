@@ -20,16 +20,19 @@ class UserForm
                         FileUpload::make('avatar')
                             ->avatar(),
                         TextInput::make('name')
+                            ->placeholder('Name of user')
                             ->required(),
                         TextInput::make('phone')
-                            ->tel(),
+                            ->placeholder('Phone number'),
                         Toggle::make('is_active')
+                            ->default(true)
                             ->required(),
                     ]),
                 Section::make()
                     ->schema([
                         TextInput::make('email')
                             ->label('Email address')
+                            ->placeholder('Email address of user')
                             ->email()
                             ->required(),
                         DateTimePicker::make('email_verified_at'),
